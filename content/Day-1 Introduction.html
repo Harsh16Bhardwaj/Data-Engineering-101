@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1 — Data Engineering Foundations</title>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --bg-soft: #0c0f14;
+      --panel: #11151b;
+      --panel-2: #151a22;
+      --panel-3: #1a2029;
+      --line: #26303b;
+      --line-soft: #1c232c;
+      --text: #edf2f7;
+      --muted: #a7b0bd;
+      --faint: #6f7a89;
+
+      --blue: #7dd3fc;
+      --green: #8ee6a8;
+      --amber: #f4c95d;
+      --violet: #c4a5ff;
+      --rose: #f2a7b5;
+
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+
+      --max: 1180px;
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(125, 211, 252, .08), transparent 360px),
+        radial-gradient(circle at 86% 18%, rgba(196, 165, 255, .07), transparent 380px),
+        radial-gradient(circle at 52% 100%, rgba(142, 230, 168, .045), transparent 420px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 82%);
+      z-index: -1;
+    }
+
+    ::selection {
+      background: rgba(125, 211, 252, .25);
+      color: var(--text);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 34px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 10, 13, .82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .topbar-inner {
+      width: min(var(--max), calc(100% - 34px));
+      margin: 0 auto;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(125,211,252,.2), rgba(196,165,255,.12)),
+        var(--panel);
+      position: relative;
+      box-shadow: 0 0 28px rgba(125, 211, 252, .08);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      opacity: .9;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--faint);
+      padding: 8px 10px;
+      border-radius: 999px;
+      transition: .18s ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: var(--panel-2);
+    }
+
+    .hero {
+      padding: 82px 0 46px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+
+    .pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pill-color, var(--blue));
+      box-shadow: 0 0 16px var(--pill-color, var(--blue));
+    }
+
+    .pill.green { --pill-color: var(--green); }
+    .pill.amber { --pill-color: var(--amber); }
+    .pill.violet { --pill-color: var(--violet); }
+
+    h1 {
+      font-size: clamp(44px, 8vw, 104px);
+      line-height: .92;
+      letter-spacing: -.075em;
+      margin: 0;
+      max-width: 1010px;
+      font-weight: 780;
+    }
+
+    .subtitle {
+      max-width: 790px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.7vw, 20px);
+      line-height: 1.85;
+    }
+
+    .hero-grid {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: rgba(17, 21, 27, .78);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,.055), transparent 40%);
+      opacity: .7;
+    }
+
+    .panel > * {
+      position: relative;
+    }
+
+    .label {
+      font-family: var(--mono);
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+
+    .terminal {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      display: grid;
+      gap: 0;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: rgba(8,10,13,.38);
+    }
+
+    .terminal-row {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 16px;
+    }
+
+    .terminal-row:last-child {
+      border-bottom: 0;
+    }
+
+    .terminal-row strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .quote {
+      font-size: clamp(21px, 2.35vw, 31px);
+      letter-spacing: -.045em;
+      line-height: 1.38;
+      margin: 0;
+    }
+
+    .quote-accent {
+      color: var(--blue);
+    }
+
+    main {
+      padding: 32px 0 90px;
+    }
+
+    .content-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 88px;
+      border: 1px solid var(--line);
+      background: rgba(17, 21, 27, .74);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+    }
+
+    .sidebar-title {
+      font-family: var(--mono);
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 11px;
+      margin: 4px 0 12px;
+    }
+
+    .sidebar a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      transition: .16s ease;
+      border: 1px solid transparent;
+    }
+
+    .sidebar a:hover {
+      color: var(--text);
+      background: var(--panel-2);
+      border-color: var(--line-soft);
+      transform: translateX(2px);
+    }
+
+    section.note-section {
+      scroll-margin-top: 92px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      background: rgba(17, 21, 27, .76);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,.12);
+    }
+
+    .section-head {
+      padding: 24px;
+      border-bottom: 1px solid var(--line-soft);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: start;
+      background: rgba(255,255,255,.015);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(25px, 3.2vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -.055em;
+      font-weight: 760;
+    }
+
+    .section-no {
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.018);
+      border-radius: 999px;
+      padding: 7px 10px;
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .lead {
+      max-width: 830px;
+      font-size: 16px;
+      line-height: 1.85;
+      color: #c1cad7;
+    }
+
+    .grid-3 {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-2 {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.02);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      min-height: 172px;
+      transition: .2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--card-color, var(--blue));
+      opacity: .75;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.035);
+      border-color: #34404c;
+    }
+
+    .card.blue { --card-color: var(--blue); }
+    .card.green { --card-color: var(--green); }
+    .card.amber { --card-color: var(--amber); }
+    .card.violet { --card-color: var(--violet); }
+    .card.rose { --card-color: var(--rose); }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      letter-spacing: -.035em;
+    }
+
+    .card p {
+      font-size: 14px;
+    }
+
+    .mono-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--faint);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      margin-bottom: 14px;
+      background: rgba(255,255,255,.018);
+    }
+
+    ul {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    li {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.58;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--faint);
+    }
+
+    .table-wrap {
+      margin-top: 20px;
+      overflow-x: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
+      background: rgba(8,10,13,.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th, td {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      background: rgba(255,255,255,.028);
+      font-weight: 500;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: var(--mono);
+      color: var(--text);
+      background: #151a21;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: .92em;
+    }
+
+    pre {
+      margin: 18px 0 0;
+      overflow-x: auto;
+      border: 1px solid var(--line-soft);
+      background: #0b0e13;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .pipeline {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: rgba(8,10,13,.3);
+    }
+
+    .pipe {
+      min-height: 132px;
+      padding: 16px;
+      border-right: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.012);
+      transition: .18s ease;
+    }
+
+    .pipe:hover {
+      background: rgba(255,255,255,.035);
+    }
+
+    .pipe:last-child {
+      border-right: 0;
+    }
+
+    .pipe span {
+      font-family: var(--mono);
+      color: var(--pipe-color, var(--blue));
+      font-size: 11px;
+    }
+
+    .pipe strong {
+      display: block;
+      margin-top: 12px;
+      font-size: 15px;
+      letter-spacing: -.03em;
+    }
+
+    .pipe p {
+      font-size: 13px;
+      margin-top: 8px;
+      line-height: 1.55;
+    }
+
+    .pipe:nth-child(2) { --pipe-color: var(--green); }
+    .pipe:nth-child(3) { --pipe-color: var(--amber); }
+    .pipe:nth-child(4) { --pipe-color: var(--violet); }
+    .pipe:nth-child(5) { --pipe-color: var(--rose); }
+    .pipe:nth-child(6) { --pipe-color: var(--blue); }
+
+    .note {
+      margin-top: 20px;
+      border: 1px solid var(--line-soft);
+      border-left: 3px solid var(--note-color, var(--blue));
+      padding: 16px 18px;
+      background: rgba(255,255,255,.02);
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    }
+
+    .note.green { --note-color: var(--green); }
+    .note.amber { --note-color: var(--amber); }
+    .note.violet { --note-color: var(--violet); }
+
+    .note strong {
+      color: var(--text);
+    }
+
+    .details-grid {
+      margin-top: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    details {
+      border: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.018);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: .2s ease;
+    }
+
+    details[open] {
+      background: rgba(255,255,255,.032);
+      border-color: #34404c;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 16px 18px;
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      font-weight: 620;
+      letter-spacing: -.02em;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--mono);
+      color: var(--blue);
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: .18s ease;
+    }
+
+    details[open] summary::after {
+      content: "−";
+      transform: rotate(180deg);
+      color: var(--amber);
+    }
+
+    .answer {
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .answer p + p {
+      margin-top: 10px;
+    }
+
+    .answer strong {
+      color: var(--text);
+    }
+
+    .mini-task {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .task-box {
+      border: 1px solid var(--line-soft);
+      background: rgba(8,10,13,.28);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .task-box h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      letter-spacing: -.03em;
+    }
+
+    .footer {
+      padding: 44px 0 0;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 1040px) {
+      .content-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .mini-task {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .pipe {
+        border-right: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .pipe:nth-child(odd) {
+        border-right: 1px solid var(--line-soft);
+      }
+
+      .pipe:nth-last-child(-n+2) {
+        border-bottom: 0;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        min-height: auto;
+        padding: 14px 0;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .hero {
+        padding-top: 52px;
+      }
+
+      .panel,
+      .section-body,
+      .section-head {
+        padding: 18px;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .pipe,
+      .pipe:nth-child(odd) {
+        border-right: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .pipe:last-child {
+        border-bottom: 0;
+      }
+
+      .terminal-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      summary {
+        grid-template-columns: 1fr;
+      }
+
+      summary::after {
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark"></span> de/sql · day 01</div>
+      <nav class="nav">
+        <a href="#big-picture">big picture</a>
+        <a href="#roles">roles</a>
+        <a href="#oltp">oltp/olap</a>
+        <a href="#storage">storage</a>
+        <a href="#structured">structured</a>
+        <a href="#questions">questions</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="meta">
+        <span class="pill">week 01</span>
+        <span class="pill green">foundation</span>
+        <span class="pill amber">data engineering</span>
+        <span class="pill violet">sql track</span>
+      </div>
+
+      <h1>What is Data Engineering?</h1>
+      <p class="subtitle">
+        Data Engineering is the work of making raw data usable, reliable, queryable, and available for analytics, dashboards, machine learning, automation, and business decisions.
+      </p>
+
+      <div class="hero-grid">
+        <div class="panel">
+          <div class="label">core lifecycle</div>
+          <div class="terminal">
+            <div class="terminal-row"><strong>sources</strong><span>application databases, APIs, files, logs, events, third-party systems</span></div>
+            <div class="terminal-row"><strong>ingestion</strong><span>bring data in through batch jobs or streaming systems</span></div>
+            <div class="terminal-row"><strong>storage</strong><span>keep raw data, clean data, and analytics-ready data in the right places</span></div>
+            <div class="terminal-row"><strong>transform</strong><span>clean, join, deduplicate, standardize, aggregate, and model</span></div>
+            <div class="terminal-row"><strong>serve</strong><span>make data available to BI, ML, APIs, reporting, and product features</span></div>
+            <div class="terminal-row"><strong>trust</strong><span>check freshness, accuracy, completeness, lineage, and security</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="label">one line</div>
+          <p class="quote">
+            Data Engineering is not just <span class="quote-accent">moving data</span>. It is turning messy operational data into trusted usable data.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <main class="content-layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">today's format</div>
+        <a href="#big-picture">01 · Big Picture</a>
+        <a href="#core-theory">02 · Core Theory</a>
+        <a href="#roles">03 · Separation</a>
+        <a href="#oltp">04 · OLTP vs OLAP</a>
+        <a href="#storage">05 · DL vs DB vs DW</a>
+        <a href="#structured">06 · Structured Data</a>
+        <a href="#practical">07 · Practical View</a>
+        <a href="#sql-example">08 · SQL Example</a>
+        <a href="#questions">09 · Questions</a>
+        <a href="#mistakes">10 · Mistakes</a>
+        <a href="#practice">11 · Practice</a>
+        <a href="#save">12 · Save Notes</a>
+      </aside>
+
+      <div>
+        <section class="note-section" id="big-picture">
+          <div class="section-head">
+            <div>
+              <div class="label">big picture first</div>
+              <h2>What a data engineer actually owns</h2>
+            </div>
+            <div class="section-no">01</div>
+          </div>
+          <div class="section-body">
+            <p class="lead">
+              The data engineer owns the path between raw source data and useful consumption. The focus is not only on moving data, but also on making sure it is correct, fresh, recoverable, documented, and usable by downstream teams.
+            </p>
+
+            <div class="pipeline">
+              <div class="pipe"><span>01</span><strong>Source</strong><p>Where did the data originate?</p></div>
+              <div class="pipe"><span>02</span><strong>Ingest</strong><p>How do we bring it in?</p></div>
+              <div class="pipe"><span>03</span><strong>Store</strong><p>Where should raw and clean data live?</p></div>
+              <div class="pipe"><span>04</span><strong>Model</strong><p>What shape makes it useful?</p></div>
+              <div class="pipe"><span>05</span><strong>Serve</strong><p>Who or what consumes it?</p></div>
+              <div class="pipe"><span>06</span><strong>Observe</strong><p>How do we know it is still correct?</p></div>
+            </div>
+
+            <div class="note">
+              <p><strong>Important:</strong> a pipeline that runs successfully can still be a failure if the data is wrong. Data Engineering is about useful and trusted output, not just successful execution.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="core-theory">
+          <div class="section-head">
+            <div>
+              <div class="label">core theory</div>
+              <h2>The simple lifecycle</h2>
+            </div>
+            <div class="section-no">02</div>
+          </div>
+          <div class="section-body">
+            <p class="lead">
+              Most Data Engineering systems follow the same shape: data starts in source systems, gets ingested, stored, transformed, checked, and then served to users or systems.
+            </p>
+
+            <div class="grid-3">
+              <article class="card blue">
+                <span class="mono-tag">input</span>
+                <h3>Source + ingestion</h3>
+                <p>Data comes from apps, APIs, logs, files, sensors, or events. Ingestion brings it into the data platform.</p>
+              </article>
+              <article class="card amber">
+                <span class="mono-tag">middle</span>
+                <h3>Storage + transform</h3>
+                <p>Raw data is preserved, then cleaned, joined, standardized, validated, and shaped for use.</p>
+              </article>
+              <article class="card green">
+                <span class="mono-tag">output</span>
+                <h3>Serving + trust</h3>
+                <p>Final data is served to dashboards, ML, reports, APIs, and teams with checks for quality and freshness.</p>
+              </article>
+            </div>
+
+            <div class="note amber">
+              <p><strong>Memory line:</strong> source → ingestion → storage → transformation → serving → monitoring.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="roles">
+          <div class="section-head">
+            <div>
+              <div class="label">separation of concerns</div>
+              <h2>DE vs DB vs DS</h2>
+            </div>
+            <div class="section-no">03</div>
+          </div>
+
+          <div class="section-body">
+            <p class="lead">
+              These areas overlap, but their concerns are different. This separation matters because each role optimizes for a different kind of problem.
+            </p>
+
+            <div class="grid-3">
+              <article class="card blue">
+                <span class="mono-tag">DE</span>
+                <h3>Data Engineering</h3>
+                <p>Builds systems that move, transform, store, validate, and serve data.</p>
+                <ul>
+                  <li>Concern: data flow, scale, reliability, freshness, quality.</li>
+                  <li>Output: clean datasets, pipelines, warehouse tables, data products.</li>
+                  <li>Typical tools: SQL, Python, dbt, Airflow, Spark, Kafka, cloud storage.</li>
+                </ul>
+              </article>
+
+              <article class="card amber">
+                <span class="mono-tag">DB</span>
+                <h3>Database / DBA</h3>
+                <p>Manages database systems that store application or business data.</p>
+                <ul>
+                  <li>Concern: transactions, indexing, backups, constraints, performance.</li>
+                  <li>Output: stable production databases and well-designed schemas.</li>
+                  <li>Typical tools: PostgreSQL, MySQL, indexes, query plans, replication.</li>
+                </ul>
+              </article>
+
+              <article class="card green">
+                <span class="mono-tag">DS</span>
+                <h3>Data Science</h3>
+                <p>Uses data to analyze patterns, build models, and support predictions.</p>
+                <ul>
+                  <li>Concern: insight, statistics, experiments, ML, interpretation.</li>
+                  <li>Output: models, analyses, forecasts, recommendations.</li>
+                  <li>Typical tools: Python, notebooks, statistics, ML libraries, metrics.</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="note">
+              <p><strong>Clean split:</strong> DB keeps the application’s data safe. DE makes data usable at scale. DS extracts insight or prediction from usable data.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="oltp">
+          <div class="section-head">
+            <div>
+              <div class="label">system purpose</div>
+              <h2>OLTP vs OLAP</h2>
+            </div>
+            <div class="section-no">04</div>
+          </div>
+
+          <div class="section-body">
+            <p class="lead">
+              OLTP and OLAP are different because applications and analytics have different workloads. One records business activity. The other studies business activity.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Concern</th>
+                    <th>OLTP</th>
+                    <th>OLAP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Full form</strong></td>
+                    <td>Online Transaction Processing</td>
+                    <td>Online Analytical Processing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Main job</strong></td>
+                    <td>Run the application and record transactions.</td>
+                    <td>Analyze historical data and answer business questions.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Examples</strong></td>
+                    <td>Create user, place order, update payment, cancel booking.</td>
+                    <td>Monthly revenue, customer retention, top products, city-wise sales.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Workload</strong></td>
+                    <td>Many small reads/writes with low latency.</td>
+                    <td>Large scans, joins, aggregations, and reporting queries.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Data shape</strong></td>
+                    <td>Normalized and transaction-safe.</td>
+                    <td>Modeled for analytics, often denormalized.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Common systems</strong></td>
+                    <td>PostgreSQL, MySQL, application databases.</td>
+                    <td>BigQuery, Snowflake, Redshift, warehouse/lakehouse systems.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="note green">
+              <p><strong>Memory hook:</strong> OLTP asks “can we safely record this action?” OLAP asks “what can we learn from many actions over time?”</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="storage">
+          <div class="section-head">
+            <div>
+              <div class="label">storage layers</div>
+              <h2>Data Lake vs Database vs Data Warehouse</h2>
+            </div>
+            <div class="section-no">05</div>
+          </div>
+
+          <div class="section-body">
+            <p class="lead">
+              These systems are not interchangeable. They exist because raw storage, application storage, and analytical storage have different needs.
+            </p>
+
+            <div class="grid-3">
+              <article class="card amber">
+                <span class="mono-tag">database</span>
+                <h3>Runs the app</h3>
+                <p>Optimized for correctness, constraints, and live transactions.</p>
+                <ul>
+                  <li>Stores current operational state.</li>
+                  <li>Used by backend applications.</li>
+                  <li>Example: PostgreSQL app database.</li>
+                </ul>
+              </article>
+
+              <article class="card violet">
+                <span class="mono-tag">data lake</span>
+                <h3>Preserves raw truth</h3>
+                <p>Stores large and flexible data before or after processing.</p>
+                <ul>
+                  <li>Good for logs, events, files, JSON, CSV, Parquet.</li>
+                  <li>Usually cheaper and more flexible.</li>
+                  <li>Can become messy without governance.</li>
+                </ul>
+              </article>
+
+              <article class="card blue">
+                <span class="mono-tag">warehouse</span>
+                <h3>Serves analysis</h3>
+                <p>Stores curated tables for reporting and analytical queries.</p>
+                <ul>
+                  <li>Good for dashboards, KPIs, historical analysis.</li>
+                  <li>Usually structured and query-optimized.</li>
+                  <li>Needs good modeling and definitions.</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>What it stores</th>
+                    <th>Best use</th>
+                    <th>Risk if misused</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Database</strong></td>
+                    <td>Structured operational data used by applications.</td>
+                    <td>Users, orders, payments, inventory, app state.</td>
+                    <td>Heavy analytics can slow production systems.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Data Lake</strong></td>
+                    <td>Raw or semi-processed data in flexible file formats.</td>
+                    <td>Logs, events, JSON, CSV, Parquet, ML training data, cheap raw history.</td>
+                    <td>Without governance, it becomes a messy data swamp.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Data Warehouse</strong></td>
+                    <td>Clean, structured, analytics-ready data.</td>
+                    <td>Dashboards, KPIs, BI, reporting, historical analysis.</td>
+                    <td>Bad modeling creates misleading business metrics.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="structured">
+          <div class="section-head">
+            <div>
+              <div class="label">data shape</div>
+              <h2>Types of structured data</h2>
+            </div>
+            <div class="section-no">06</div>
+          </div>
+
+          <div class="section-body">
+            <p class="lead">
+              Structured data has a defined schema: rows, columns, data types, and relationships. But different structured datasets need different handling based on how they change, how they are joined, and how they are consumed.
+            </p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Examples</th>
+                    <th>How to handle it</th>
+                    <th>Common mistake</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Transactional data</strong></td>
+                    <td>orders, payments, refunds, bookings</td>
+                    <td>Track state, timestamps, IDs, duplicates, success/failure status.</td>
+                    <td>Counting failed/cancelled transactions as successful ones.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Master data</strong></td>
+                    <td>customers, products, companies, employees</td>
+                    <td>Maintain stable identifiers, deduplicate, handle slowly changing attributes.</td>
+                    <td>Joining by names instead of IDs.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Reference data</strong></td>
+                    <td>country codes, categories, status codes</td>
+                    <td>Standardize allowed values and use mappings consistently.</td>
+                    <td>Allowing many labels for the same meaning.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Event data</strong></td>
+                    <td>clicks, logins, page views, app actions</td>
+                    <td>Handle high volume, append-only patterns, event time vs arrival time.</td>
+                    <td>Assuming events always arrive in order.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Time-series data</strong></td>
+                    <td>server CPU, sensors, price ticks, metrics</td>
+                    <td>Use time windows, downsampling, retention, missing-point handling.</td>
+                    <td>Comparing irregular time intervals directly.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Aggregated data</strong></td>
+                    <td>daily revenue, MAU, conversion rate</td>
+                    <td>Document metric logic, freshness, source tables, and calculation rules.</td>
+                    <td>Using a metric without knowing how it was computed.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="note violet">
+              <p><strong>Data Engineering habit:</strong> always ask what kind of data this is, how it changes, what key identifies it, how late it can arrive, and who consumes it.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="practical">
+          <div class="section-head">
+            <div>
+              <div class="label">practical understanding</div>
+              <h2>Placement calendar example</h2>
+            </div>
+            <div class="section-no">07</div>
+          </div>
+          <div class="section-body">
+            <p class="lead">
+              Suppose you build a placement calendar that collects opportunities from Telegram, manual entries, emails, and company pages.
+            </p>
+
+            <div class="grid-2">
+              <article class="card green">
+                <span class="mono-tag">operational side</span>
+                <h3>App database</h3>
+                <p>Stores users, saved jobs, reminders, manual events, and calendar state. This is OLTP because the app reads and writes live user actions.</p>
+              </article>
+              <article class="card blue">
+                <span class="mono-tag">analytical side</span>
+                <h3>Warehouse / analytics tables</h3>
+                <p>Stores cleaned opportunity trends: companies hiring this month, role frequency, deadline density, source quality, and response rates.</p>
+              </article>
+            </div>
+
+            <div class="note">
+              <p><strong>Raw layer example:</strong> store the original Telegram message before extracting company, role, deadline, location, and link. If extraction fails, you can reprocess from the raw truth.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="sql-example">
+          <div class="section-head">
+            <div>
+              <div class="label">sql / data example</div>
+              <h2>A tiny analytical query</h2>
+            </div>
+            <div class="section-no">08</div>
+          </div>
+          <div class="section-body">
+            <p class="lead">
+              This query turns raw opportunity records into a useful metric: number of active opportunities per company.
+            </p>
+
+<pre><code>SELECT
+    company_name,
+    COUNT(*) AS active_opportunities,
+    MIN(deadline_date) AS nearest_deadline
+FROM job_opportunities
+WHERE status = 'active'
+GROUP BY company_name
+ORDER BY active_opportunities DESC, nearest_deadline ASC;</code></pre>
+
+            <div class="note amber">
+              <p><strong>Why this is Data Engineering thinking:</strong> we filter noisy records, group by a business entity, calculate a metric, and expose a dataset that another system can use.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="questions">
+          <div class="section-head">
+            <div>
+              <div class="label">interview + follow-up questions</div>
+              <h2>Dropdown answers</h2>
+            </div>
+            <div class="section-no">09</div>
+          </div>
+
+          <div class="section-body">
+            <p class="lead">
+              Try answering first, then open the dropdown. These are written in a short interview-friendly style.
+            </p>
+
+            <div class="details-grid">
+              <details>
+                <summary>What does a data engineer own in the data lifecycle?</summary>
+                <div class="answer">
+                  <p>A data engineer owns the movement, transformation, storage, quality, and availability of data from source systems to consumption systems.</p>
+                  <p><strong>Good answer:</strong> “I would say a data engineer owns the reliable path from raw data to usable data. That includes ingestion, storage, transformation, quality checks, orchestration, monitoring, and serving data to analytics, ML, or applications.”</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>How is a data engineer different from a database engineer?</summary>
+                <div class="answer">
+                  <p>A database engineer focuses on databases themselves: schema design, indexes, performance, backups, constraints, and transactional reliability. A data engineer works across systems and builds pipelines that make data usable downstream.</p>
+                  <p><strong>Simple split:</strong> DB engineer protects and optimizes the database. Data engineer moves and shapes data across the platform.</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>How is a data engineer different from a data scientist?</summary>
+                <div class="answer">
+                  <p>A data scientist uses data to create insights, experiments, models, and predictions. A data engineer prepares and maintains the reliable data foundation that makes this possible.</p>
+                  <p><strong>Simple split:</strong> DE builds the data road. DS drives on that road to find insights or build models.</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>Why is OLTP not ideal for large analytics queries?</summary>
+                <div class="answer">
+                  <p>OLTP systems are optimized for many small and fast transactions. Heavy analytical queries may scan large amounts of data, join many tables, and slow down the production application.</p>
+                  <p>That is why analytics are usually moved to OLAP systems like warehouses or lakehouses.</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>Why do companies use data warehouses instead of only app databases?</summary>
+                <div class="answer">
+                  <p>Application databases are designed for operational correctness. Warehouses are designed for historical analysis, reporting, aggregations, and querying data from many sources together.</p>
+                  <p>A warehouse also allows teams to create consistent business metrics without overloading production databases.</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>Where would raw Telegram messages go in a placement calendar pipeline?</summary>
+                <div class="answer">
+                  <p>Raw messages should first be stored in a raw layer, usually a database table or object storage/data lake depending on scale. The important idea is to preserve the original message before parsing it.</p>
+                  <p>Then transformations can extract company, role, deadline, eligibility, and links into clean structured tables.</p>
+                </div>
+              </details>
+
+              <details>
+                <summary>What makes aggregated data dangerous if not documented?</summary>
+                <div class="answer">
+                  <p>Aggregated data hides logic. A metric like “active opportunities” depends on definitions: what counts as active, how duplicates are removed, what date field is used, and whether expired posts are excluded.</p>
+                  <p>If this logic is not documented, two dashboards may show different numbers for the same business question.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="mistakes">
+          <div class="section-head">
+            <div>
+              <div class="label">common mistakes</div>
+              <h2>Beginner traps</h2>
+            </div>
+            <div class="section-no">10</div>
+          </div>
+          <div class="section-body">
+            <div class="grid-2">
+              <article class="card rose">
+                <h3>Thinking DE means only SQL</h3>
+                <p>SQL is central, but DE also includes storage, orchestration, quality, monitoring, cloud, and systems design.</p>
+              </article>
+              <article class="card amber">
+                <h3>Using one system for everything</h3>
+                <p>A production database, data lake, and data warehouse solve different problems. Mixing their concerns creates poor systems.</p>
+              </article>
+              <article class="card violet">
+                <h3>Ignoring definitions</h3>
+                <p>Revenue, active user, active job, and conversion rate must be clearly defined. Otherwise reports become misleading.</p>
+              </article>
+              <article class="card blue">
+                <h3>Trusting successful runs blindly</h3>
+                <p>A pipeline can run successfully while producing wrong, stale, incomplete, or duplicated data.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="practice">
+          <div class="section-head">
+            <div>
+              <div class="label">mini practice task</div>
+              <h2>Apply it to your placement calendar</h2>
+            </div>
+            <div class="section-no">11</div>
+          </div>
+          <div class="section-body">
+            <p class="lead">
+              Fill this out in your own words. The goal is to think like a data engineer before touching tools.
+            </p>
+
+            <div class="mini-task">
+              <div class="task-box">
+                <h3>Design questions</h3>
+                <ul>
+                  <li>What are the data sources?</li>
+                  <li>Which data is raw and should be preserved?</li>
+                  <li>Which tables are operational?</li>
+                  <li>Which tables are analytical?</li>
+                  <li>What quality checks are needed?</li>
+                </ul>
+              </div>
+              <div class="task-box">
+                <h3>Expected output</h3>
+                <ul>
+                  <li>Raw messages table.</li>
+                  <li>Clean job opportunities table.</li>
+                  <li>Company dimension table.</li>
+                  <li>Deadline calendar table.</li>
+                  <li>Metrics table for role/company trends.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="note-section" id="save">
+          <div class="section-head">
+            <div>
+              <div class="label">notes worth saving</div>
+              <h2>Condensed Day 1 notes</h2>
+            </div>
+            <div class="section-no">12</div>
+          </div>
+          <div class="section-body">
+            <div class="details-grid">
+              <details open>
+                <summary>Core definition</summary>
+                <div class="answer">
+                  <p>Data Engineering is the process of making raw data usable, reliable, queryable, and available for analytics, ML, dashboards, APIs, and business decisions.</p>
+                </div>
+              </details>
+
+              <details open>
+                <summary>Most important lifecycle</summary>
+                <div class="answer">
+                  <p>Source → ingestion → storage → transformation → serving → monitoring.</p>
+                </div>
+              </details>
+
+              <details open>
+                <summary>Storage memory hook</summary>
+                <div class="answer">
+                  <p>Database runs the app. Data lake preserves raw/flexible data. Data warehouse serves clean analytical truth.</p>
+                </div>
+              </details>
+
+              <details open>
+                <summary>OLTP vs OLAP memory hook</summary>
+                <div class="answer">
+                  <p>OLTP records business activity. OLAP analyzes business activity.</p>
+                </div>
+              </details>
+
+              <details open>
+                <summary>Role memory hook</summary>
+                <div class="answer">
+                  <p>DB keeps operational data safe. DE makes data usable at scale. DS extracts insight or prediction from usable data.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <div class="footer">
+          <span>Day 1 · Data Engineering + SQL</span>
+          <a href="index.html">Back to learning index</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Engineering Learning Index</title>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --panel: #11151b;
+      --panel-2: #151a22;
+      --panel-3: #1a2029;
+      --line: #26303b;
+      --line-soft: #1c232c;
+      --text: #edf2f7;
+      --muted: #a7b0bd;
+      --faint: #6f7a89;
+
+      --blue: #7dd3fc;
+      --green: #8ee6a8;
+      --amber: #f4c95d;
+      --violet: #c4a5ff;
+      --rose: #f2a7b5;
+
+      --radius-xl: 28px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+
+      --max: 1180px;
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(125, 211, 252, .08), transparent 360px),
+        radial-gradient(circle at 86% 18%, rgba(196, 165, 255, .07), transparent 380px),
+        radial-gradient(circle at 52% 100%, rgba(142, 230, 168, .045), transparent 420px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 82%);
+      z-index: -1;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 34px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8,10,13,.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(125,211,252,.2), rgba(196,165,255,.12)),
+        var(--panel);
+      position: relative;
+      box-shadow: 0 0 28px rgba(125, 211, 252, .08);
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 999px;
+      transition: .16s ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: var(--panel-2);
+    }
+
+    .hero {
+      min-height: 82vh;
+      display: grid;
+      grid-template-columns: 1.06fr .94fr;
+      gap: 22px;
+      align-items: center;
+      padding: 64px 0 46px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+
+    .pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pill-color, var(--blue));
+      box-shadow: 0 0 16px var(--pill-color, var(--blue));
+    }
+
+    .pill.green { --pill-color: var(--green); }
+    .pill.amber { --pill-color: var(--amber); }
+    .pill.violet { --pill-color: var(--violet); }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-size: clamp(48px, 8.4vw, 112px);
+      line-height: .9;
+      letter-spacing: -.08em;
+      font-weight: 780;
+    }
+
+    .sub {
+      margin: 28px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.65vw, 20px);
+      line-height: 1.85;
+    }
+
+    .actions {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 12px 15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      transition: .18s ease;
+    }
+
+    .button.primary {
+      color: #071018;
+      background: var(--blue);
+      border: 1px solid rgba(125,211,252,.8);
+    }
+
+    .button.secondary {
+      color: var(--muted);
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--line);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .dashboard {
+      border: 1px solid var(--line);
+      background: rgba(17, 21, 27, .78);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0,0,0,.18);
+      position: relative;
+    }
+
+    .dashboard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,.055), transparent 42%);
+    }
+
+    .dash-bar {
+      min-height: 46px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 16px;
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 12px;
+      position: relative;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+
+    .dash-body {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      position: relative;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.018);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      min-height: 120px;
+    }
+
+    .metric span {
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 30px;
+      letter-spacing: -.06em;
+      margin-top: 16px;
+    }
+
+    .metric p {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .metric.blue { border-left: 3px solid var(--blue); }
+    .metric.green { border-left: 3px solid var(--green); }
+    .metric.amber { border-left: 3px solid var(--amber); }
+    .metric.violet { border-left: 3px solid var(--violet); }
+
+    .flow {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--line-soft);
+      background: rgba(8,10,13,.32);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.014);
+      color: var(--muted);
+    }
+
+    .flow-row strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    section {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      background: rgba(17,21,27,.78);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 24px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      background: rgba(255,255,255,.012);
+    }
+
+    .label {
+      font-family: var(--mono);
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.5vw, 48px);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+      font-weight: 760;
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    .hint {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 0 0 20px;
+      max-width: 840px;
+    }
+
+    code {
+      font-family: var(--mono);
+      color: var(--text);
+      background: #151a21;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 2px 6px;
+    }
+
+    #day-index {
+      min-height: 150px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: rgba(8,10,13,.26);
+      position: relative;
+    }
+
+    #day-index:empty::before {
+      content: "No linked notes yet. Add Day1.html here when you want this hub to start listing daily pages.";
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+      align-self: center;
+    }
+
+    .day-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.018);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: .18s ease;
+      border-left: 3px solid var(--blue);
+    }
+
+    .day-link:hover {
+      background: var(--panel-2);
+      border-color: #34404c;
+      transform: translateY(-3px);
+    }
+
+    .day-link span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 8px;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .principle {
+      border: 1px solid var(--line-soft);
+      border-left: 3px solid var(--principle-color, var(--blue));
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+      background: rgba(255,255,255,.018);
+      transition: .18s ease;
+    }
+
+    .principle:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.032);
+    }
+
+    .principle:nth-child(2) { --principle-color: var(--green); }
+    .principle:nth-child(3) { --principle-color: var(--amber); }
+
+    .principle strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -.025em;
+    }
+
+    details {
+      border: 1px solid var(--line-soft);
+      background: rgba(255,255,255,.018);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: .2s ease;
+      margin-top: 10px;
+    }
+
+    details[open] {
+      background: rgba(255,255,255,.032);
+      border-color: #34404c;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 16px 18px;
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      font-weight: 620;
+      letter-spacing: -.02em;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--mono);
+      color: var(--blue);
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: .18s ease;
+    }
+
+    details[open] summary::after {
+      content: "−";
+      color: var(--amber);
+    }
+
+    .answer {
+      padding: 0 18px 18px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    footer {
+      padding: 48px 0 36px;
+      font-family: var(--mono);
+      color: var(--faint);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding-top: 54px;
+      }
+
+      .principles,
+      .metric-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .nav {
+        min-height: auto;
+        padding: 14px 0;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .flow-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><span class="mark"></span> data engineering index</div>
+      <div>
+        <a href="#day-index">daily notes</a>
+        <a href="#rules">rules</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="meta">
+          <span class="pill">sql</span>
+          <span class="pill green">pipelines</span>
+          <span class="pill amber">warehouses</span>
+          <span class="pill violet">systems thinking</span>
+        </div>
+
+        <h1>Data Engineering, one day at a time.</h1>
+        <p class="sub">
+          A calm, structured index for learning SQL and Data Engineering. Each note should explain the concept, clarify the boundaries, ask the right questions, and leave a clean revision trail.
+        </p>
+
+        <div class="actions">
+          <a class="button primary" href="#index-section">open index →</a>
+          <a class="button secondary" href="#rules">learning rules</a>
+        </div>
+      </div>
+
+      <aside class="dashboard">
+        <div class="dash-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span>learning.dashboard</span>
+        </div>
+
+        <div class="dash-body">
+          <div class="metric-row">
+            <div class="metric blue"><span>track</span><strong>DE</strong><p>Data flow, storage, transform, trust.</p></div>
+            <div class="metric green"><span>base</span><strong>SQL</strong><p>Querying and modeling practice.</p></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric amber"><span>style</span><strong>Daily</strong><p>One topic, one note, one revision trail.</p></div>
+            <div class="metric violet"><span>output</span><strong>Projects</strong><p>Systems that behave reliably.</p></div>
+          </div>
+
+          <div class="flow">
+            <div class="flow-row"><strong>foundation</strong><span>roles, lifecycle, OLTP/OLAP, storage layers</span></div>
+            <div class="flow-row"><strong>sql</strong><span>select, filter, join, aggregate, window, optimize</span></div>
+            <div class="flow-row"><strong>modeling</strong><span>keys, normalization, facts, dimensions, marts</span></div>
+            <div class="flow-row"><strong>pipelines</strong><span>batch, streaming, ETL/ELT, orchestration, quality</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="index-section">
+      <div class="section-head">
+        <div>
+          <div class="label">daily notes</div>
+          <h2>Index</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p class="hint">
+          Keep this element as the central list. Add daily HTML notes here manually as you generate them.
+          Example: <code>&lt;a class="day-link" href="Day1.html"&gt;&lt;span&gt;Day 1&lt;/span&gt;What is Data Engineering?&lt;/a&gt;</code>
+        </p>
+
+        <div id="day-index">
+          <a class="day-link" href="/content/Day-1 Introduction.html">
+            <span>Day 1</span>
+            What is Data Engineering?
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <div class="section-head">
+        <div>
+          <div class="label">rules</div>
+          <h2>How this track should feel</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="principles">
+          <div class="principle"><strong>Clear before clever.</strong> Understand the system boundary before learning a tool.</div>
+          <div class="principle"><strong>SQL every week.</strong> Data Engineering without SQL practice becomes vague theory.</div>
+          <div class="principle"><strong>Trust is the output.</strong> Freshness, quality, lineage, and definitions matter as much as movement.</div>
+        </div>
+
+        <details>
+          <summary>What format should each daily note follow?</summary>
+          <div class="answer">
+            Big picture, core theory, practical understanding, SQL/data example, interview questions, follow-ups, common mistakes, mini task, and notes worth saving.
+          </div>
+        </details>
+
+        <details>
+          <summary>What should be avoided?</summary>
+          <div class="answer">
+            Avoid tool dumping. Do not learn Airflow, Spark, Kafka, dbt, and cloud tools randomly before understanding the lifecycle and separation of concerns.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <span>learning hub · de/sql</span>
+      <span>premium dark mode · structured notes</span>
+    </footer>
+  </main>
+</body>
+</html>
